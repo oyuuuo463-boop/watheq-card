@@ -1,36 +1,102 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وَثّق</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0B0B0D;color:#fff;direction:rtl}
-.c{max-width:480px;margin:0 auto;padding:28px 18px 40px}.logo{font-size:28px;font-weight:800}.muted{color:#9a9aa3}
-.btn{display:block;padding:16px 18px;border-radius:16px;text-decoration:none;font-weight:700;font-size:18px;margin:10px 0;color:#fff}
-input.q{width:100%;font:inherit;font-size:20px;padding:16px;border-radius:16px;border:1px solid #2a2a30;background:#151518;color:#fff}
-.it{display:flex;justify-content:space-between;align-items:center;padding:16px;border-radius:14px;background:#151518;margin:8px 0;text-decoration:none;color:#fff;font-size:19px;font-weight:700}
-.it small{color:#9a9aa3;font-weight:400;font-size:13px}.near{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1px dashed #3a3a42;background:none;color:#cfcfd6;margin-top:10px;cursor:pointer}
-.foot{margin-top:30px;text-align:center;color:#6d6d75;font-size:13px}a{color:inherit}</style></head>
-<body><div class="c" id="app"><div class="logo">وَثّق</div><p class="muted">جاري التحميل...</p></div>
-<script>
-const LINKS=[["instagram","انستغرام","#E1306C",v=>/^@?[A-Za-z0-9._]{1,30}$/.test(v)?"https://www.instagram.com/"+v.replace(/^@/,"")+"/":v],
-["tiktok","تيك توك","#2b2b31",v=>/^@?[A-Za-z0-9._]{1,30}$/.test(v)?"https://www.tiktok.com/@"+v.replace(/^@/,""):v],
-["snapchat","سناب شات","#E6C800",v=>/^@?[A-Za-z0-9._-]{1,30}$/.test(v)?"https://www.snapchat.com/add/"+v.replace(/^@/,""):v],
-["facebook","فيسبوك","#1877F2",v=>v],
-["whatsapp","واتساب","#25D366",v=>/^[+\d\s-]{6,20}$/.test(v)?"https://wa.me/"+v.replace(/\D/g,"").replace(/^0/,"964"):v],
-["menu","المنيو","#C1246B",v=>v],["google_review","قيّمنا على Google","#4285F4",v=>v],["maps","الموقع على الخريطة","#0F9D58",v=>v],["website","الموقع الإلكتروني","#555",v=>v]];
-const E=s=>(s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const U=(fn,v)=>{let t=String(fn(String(v).trim()));if(!/^https?:\/\//i.test(t))t="https://"+t;try{const u=new URL(t);return /^https?:$/.test(u.protocol)?u.toString():null}catch(e){return null}};
-const n=s=>(s||"").toLowerCase().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/^ال/,"").replace(/\sال/g," ").trim();
-const app=document.getElementById("app");
-const item=(x,extra)=>'<a class="it" href="?s='+encodeURIComponent(x.slug)+'"><span>'+E(x.name)+'<br><small>'+E(x.area)+'</small></span><small>'+(extra||"←")+'</small></a>';
-function picker(S){
- app.innerHTML='<div class="logo">وَثّق</div><h1 style="font-size:30px;margin:18px 0 6px">وين انت اليوم؟</h1><p class="muted" style="margin:0 0 14px">اكتب اسم المطعم أو المحل</p><input class="q" id="q" placeholder="مثلاً: فلافل..." autocomplete="off"><button class="near" id="near">📍 المحلات القريبة مني</button><div id="last"></div><div id="res"></div><div class="foot">بطاقات وَثّق</div>';
- const res=document.getElementById("res"),near=document.getElementById("near");
- const show=(L,ex)=>{res.innerHTML=L.map((x,i)=>item(x,ex&&ex[i])).join("")||'<p class="muted">ما لگينا هالاسم، جرّب تكتب غير شكل</p>'};
- document.getElementById("q").addEventListener("input",e=>{const q=n(e.target.value);if(!q){res.innerHTML="";return}show(S.filter(x=>n(x.name+" "+(x.area||"")).includes(q)).slice(0,12))});
- near.onclick=()=>{if(!navigator.geolocation)return;near.textContent="جاري تحديد موقعك...";navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,r=Math.PI/180;const d=x=>{const a=Math.sin((x.lat-la)*r/2)**2+Math.cos(la*r)*Math.cos(x.lat*r)*Math.sin((x.lng-lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};const L=S.filter(x=>x.lat!=null&&x.lng!=null).map(x=>[x,d(x)]).sort((a,b)=>a[1]-b[1]).slice(0,8);near.textContent="📍 المحلات القريبة مني";show(L.map(a=>a[0]),L.map(a=>a[1]<1?Math.round(a[1]*1000)+" م":a[1].toFixed(1)+" كم"))},()=>{near.textContent="ما گدرنا نحدد موقعك، اكتب الاسم"},{timeout:8000})};
- try{const l=localStorage.getItem("wlast"),x=l&&S.find(s=>s.slug===l);if(x)document.getElementById("last").innerHTML='<p class="muted" style="margin:18px 0 0">آخر مكان زرته:</p>'+item(x)}catch(e){}
-}
-function hub(s){
- document.title=s.name;try{localStorage.setItem("wlast",s.slug)}catch(e){}
- const b=LINKS.filter(([k])=>s[k]).map(([k,l,c,fn])=>{const u=U(fn,s[k]);return u?'<a class="btn" style="background:'+c+'" href="'+E(u)+'">'+l+'</a>':""}).join("");
- app.innerHTML='<a href="./" class="muted" style="text-decoration:none;font-size:14px">→ مكان ثاني</a><h1 style="font-size:32px;margin:16px 0 4px">'+E(s.name)+'</h1><p class="muted" style="margin:0 0 18px">'+E(s.area)+'</p>'+(b||'<p class="muted">بعد ما انضافت روابط</p>')+'<div class="foot">بطاقات وَثّق</div>';
-}
-fetch("shops.json",{cache:"no-store"}).then(r=>r.json()).then(S=>{const slug=new URLSearchParams(location.search).get("s");const s=slug&&S.find(x=>x.slug===slug);s?hub(s):picker(S)}).catch(()=>{app.innerHTML='<div class="logo">وَثّق</div><p>صار خطأ بالتحميل، حدّث الصفحة.</p>'});
-</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وَثّق | وين انت اليوم؟</title>
+<meta name="description" content="اكتب اسم المحل وتوصل لحساباته ومنيوه بلمسة وحدة. بطاقات وَثّق الذكية.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="وَثّق | وين انت اليوم؟">
+<meta property="og:description" content="اكتب اسم المحل وتوصل لحساباته ومنيوه بلمسة وحدة.">
+<meta property="og:image" content="https://oyuuuo463-boop.github.io/watheq-card/assets/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="وَثّق، الصفحة الرئيسية"><svg viewBox="155 135 170 230" aria-hidden="true"><use href="#waw"/></svg><b>وَثّق</b></a>
+  <a class="handle" href="https://www.instagram.com/watheq_tech/" dir="ltr">@watheq_tech</a>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fc8a34"/><stop offset=".4" stop-color="#f5404e"/><stop offset=".7" stop-color="#c4246d"/><stop offset="1" stop-color="#88308a"/></linearGradient>
+    <g id="waw"><path fill="#fff" d="M251 142C289 142 317 171 317 208C317 290 262 345 163 357C222 337 255 312 265 273A66.500 66.500 0 1 1 251 142Z"/><path class="tick" fill="none" stroke="#e0336a" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M221 209L243 231L283 188"/></g>
+  </defs>
+</svg>
+
+<main id="app">
+  <section class="hero" id="hero">
+    <div class="ask">
+      <h1>وين انت <span class="grad">اليوم؟</span></h1>
+      <p>اكتب اسم المحل، ويضوّيلك بالشارع.</p>
+      <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg><input id="q" type="search" placeholder="مثلاً: فلافل..." autocomplete="off" aria-label="اسم المحل أو المنطقة" enterkeyhint="search"></div>
+      <button class="near" id="near" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>المحلات القريبة مني</span></button>
+      <div id="res" aria-live="polite"></div>
+    </div>
+    <div class="night" aria-hidden="true"><div class="stars"></div><svg class="sky" id="sky" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"></svg></div>
+    <div class="street" id="street"></div>
+    <div class="road" id="road" aria-hidden="true"></div>
+  </section>
+
+  <section class="tap" id="tap">
+    <div class="copy rv">
+      <h2>قرّب تلفونك..<br><span class="grad">وصار متابع.</span></h2>
+      <p>بطاقة توگف على كاونتر محلك. الزبون يقرّب تلفونه، وينفتح حسابك بالإنستغرام مباشرة.</p>
+      <a class="btn" href="https://www.instagram.com/watheq_tech/">اطلب بطاقتك هسه</a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="plate"><i></i><i></i><i></i><img src="assets/card.webp" width="720" height="720" alt=""><em></em></div>
+      <div class="waves"><i></i><i></i><i></i></div>
+      <div class="phone"><div class="scr lock"><b dir="ltr">9:41</b><span><svg viewBox="155 135 170 230"><use href="#waw"/></svg>افتح حساب المحل</span></div><div class="scr prof"><div class="av"><svg viewBox="155 135 170 230"><use href="#waw"/></svg></div><strong>محلك</strong><u><s>متابعة</s><s>تتابعه</s></u><div class="pix"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="plus">متابع جديد</div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2 class="rv">ثلاث خطوات.<br><span class="dim">ولا وحدة بيها تطبيق.</span></h2>
+    <ol>
+      <li class="rv"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="30" y="10" width="24" height="44" rx="5"/><path d="M38 47h8"/><path class="hot w1" d="M22 25a12 12 0 0 0 0 14"/><path class="hot w2" d="M14 20a20 20 0 0 0 0 24"/></svg><h3>الزبون يقرّب تلفونه</h3><p>من البطاقة اللي على الكاونتر.</p></li>
+      <li class="rv"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="11"/><path class="hot draw" pathLength="1" d="M21 33l8 8 15-17"/></svg><h3>ينفتح حساب محلك</h3><p>بالإنستغرام مباشرة، بلا أي رابط بالنص.</p></li>
+      <li class="rv"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 28v26h40V28"/><path d="M8 26l6-15h36l6 15a8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0z"/><path class="hot pop" d="M32 49c-7-4.500-9-7.500-9-10.500a4.500 4.500 0 0 1 9-1.500 4.500 4.500 0 0 1 9 1.500c0 3-2 6-9 10.500z"/></svg><h3>يدوس متابعة</h3><p>ويبقى يشوفك كل يوم.. ويرجعلك.</p></li>
+    </ol>
+  </section>
+
+  <section class="inside" id="inside">
+    <div class="copy rv"><h2>شنو <span class="grad">داخلها؟</span></h2><p>خمس طبقات بسُمك ٣ ملم. بلا بطارية وبلا شحن، طاقتها كلها من التلفون.</p>
+      <dl><div><dt>الحجم</dt><dd>١٠ × ١٠ سم</dd></div><div><dt>السُمك</dt><dd>٣ ملم، زوايا مدوّرة</dd></div><div><dt>الشريحة</dt><dd dir="ltr">NFC · NTAG215</dd></div><div><dt>البرمجة</dt><dd>تنعاد بأي وقت</dd></div></dl>
+    </div>
+    <div class="layers" id="layers">
+      <div class="ly glass" style="--i:0"><div></div><span>إيبوكسي لامع</span></div>
+      <div class="ly" style="--i:1"><div><img src="assets/card.webp" width="720" height="720" alt="" loading="lazy"></div><span>الطباعة</span></div>
+      <div class="ly chip" style="--i:2"><div><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#e59a5c" stroke-width="3"><rect x="22" y="22" width="156" height="156" rx="20"/><rect x="31" y="31" width="138" height="138" rx="16"/><rect x="40" y="40" width="120" height="120" rx="12"/><path d="M100 160v-38"/></g><path class="run" pathLength="1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M100 178H42a20 20 0 0 1-20-20V42a20 20 0 0 1 20-20h116a20 20 0 0 1 20 20v116a20 20 0 0 1-20 20z"/><rect x="82" y="84" width="36" height="36" rx="5" fill="#15151b" stroke="#fff" stroke-width="2"/></svg></div><span>شريحة NFC</span></div>
+      <div class="ly pvc" style="--i:3"><div></div><span>PVC قوي</span></div>
+      <div class="ly glue" style="--i:4"><div></div><span>لاصق 3M</span></div>
+    </div>
+  </section>
+
+  <section class="films">
+    <h2 class="rv">شوفها <span class="grad">تشتغل</span></h2>
+    <div class="reel">
+      <figure><button type="button" class="vid" aria-label="تشغيل أو إيقاف مقطع رحلة جوّا البطاقة"><video src="assets/inside.mp4" poster="assets/inside.webp" muted loop playsinline preload="none"></video><i></i></button><figcaption><b>رحلة جوّا البطاقة</b>شنو يصير بهاللحظة اللي يقرّب بيها التلفون.</figcaption></figure>
+      <figure><button type="button" class="vid" aria-label="تشغيل أو إيقاف مقطع محلّين بنفس الشارع"><video src="assets/street.mp4" poster="assets/street.webp" muted loop playsinline preload="none"></video><i></i></button><figcaption><b>محلّين بنفس الشارع</b>والفرق بينهم بحجم الكف.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="cta">
+    <svg class="big" viewBox="155 135 170 230" aria-hidden="true"><use href="#waw"/></svg>
+    <h2>خلّي محلك يضوّي.</h2>
+    <p>راسلنا على الإنستغرام ونجهّز بطاقتك.</p>
+    <a class="btn white" href="https://www.instagram.com/watheq_tech/">راسلنا هسه</a>
+  </section>
+</main>
+
+<footer><b>وَثّق Tech</b><span>اكسسوارات تقنية، النجف</span><a href="https://www.instagram.com/watheq_tech/" dir="ltr">@watheq_tech</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
