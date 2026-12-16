@@ -38,15 +38,29 @@ const TYPES = {
 };
 const kind = (t) => TYPES[t] ? t : 'shop';
 const glyph = (t) => { const [w, h] = TYPES[kind(t)][1]; return `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${w}<g class="ac">${h}</g></svg>`; };
-function facade(t) {
+function facade(t, name) {
   const [, g, p] = TYPES[kind(t)];
   let sc = ''; for (let i = 0; i < 6; i++) sc += `M${62 + i * 27} 78a13.500 12 0 0 0 27 0`;
-  return `<svg class="art fac" viewBox="0 0 240 190" aria-hidden="true"><rect class="glow" x="80" y="102" width="82" height="54" rx="3"/><rect class="glow" x="176" y="102" width="32" height="74"/>
-    <path d="M2 176h236M72 92v84M214 92v84M90 22h106a6 6 0 0 1 6 6v20H84V28a6 6 0 0 1 6-6z"/><path d="M76 48h134l14 30H62z"/><path class="ac" d="${sc}"/><path class="ac neon" d="M112 35h62"/>
+  return `<svg class="art fac" viewBox="${name ? '0 -28 240 218' : '0 0 240 190'}" aria-hidden="true"><rect class="glow" x="80" y="102" width="82" height="54" rx="3"/><rect class="glow" x="176" y="102" width="32" height="74"/>
+    <path d="M2 176h236M72 92v84M214 92v84${name ? 'M92 38v10M194 38v10' : 'M90 22h106a6 6 0 0 1 6 6v20H84V28a6 6 0 0 1 6-6z'}"/><path d="M76 48h134l14 30H62z"/><path class="ac" d="${sc}"/>${name ? `<rect class="board" x="50" y="-24" width="186" height="62" rx="8" pathLength="420"/><g class="sign" data-name="${E(plain(name))}"></g>` : '<path class="ac" d="M112 35h62"/>'}
     <rect x="80" y="102" width="82" height="54" rx="3"/><path d="M76 164h90M176 176v-74h32v74M183 138v8"/>
     <g transform="translate(97 105)">${g[0]}<g class="ac">${g[1]}</g></g>${p[0]}<g class="ac">${p[1]}</g></svg>`;
 }
-const igUrl = (v) => safeUrl(LINKS[0][4], v);
+// writes the shop's name on its sign: one line, or two when that reads bigger, always inside the board
+function paintSign() {
+  const g = $('.sign'); if (!g) return;
+  const w = g.dataset.name.split(/\s+/).filter(Boolean), W = 166;
+  const put = (lines, max) => {
+    g.innerHTML = lines.map((l) => `<text x="143" text-anchor="middle" direction="rtl" font-size="20">${E(l)}</text>`).join('');
+    const t = [...g.children], fs = Math.min(max, 20 * W / Math.max(...t.map((x) => x.getComputedTextLength())));
+    t.forEach((x, i) => { x.setAttribute('font-size', fs); x.setAttribute('y', 5 + fs * .3 + (i - (t.length - 1) / 2) * fs * 1.08); });
+    return fs;
+  };
+  const single = put([w.join(' ')], 32); if (w.length < 2 || single >= 21) return;
+  let best = null, size = 0;
+  for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], fs = put(l, 21); if (fs > size) { size = fs; best = l; } }
+  if (size > single) put(best, 21); else put([w.join(' ')], 32);
+}
 
 // ---------- home ----------
 const item = (x, n, extra) => `<a class="it" style="--n:${n}" href="./?s=${encodeURIComponent(x.slug)}"><span class="pic">${glyph(x.type)}</span><span><b>${E(x.name)}</b><small>${E([TYPES[kind(x.type)][0], x.area].filter(Boolean).join('، '))}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
@@ -81,9 +95,10 @@ function home(S, missing) {
 function hub(s) {
   document.title = s.name + ' | وَثّق'; document.body.classList.add('is-hub');
   const rows = LINKS.map(([k, label, c, ic, fn, icon]) => { const u = s[k] && safeUrl(fn, s[k]); return u && [label, c, ic, u, icon]; }).filter(Boolean);
-  $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true">${facade(s.type)}</div>
+  $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true">${facade(s.type, s.name)}</div>
     <div class="hubin"><h1>${E(s.name)}</h1><p>${E([TYPES[kind(s.type)][0], s.area].filter(Boolean).join('، '))}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}
     <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div><a class="want" href="card.html">تريد نفسها؟</a></section>`;
+  paintSign(); document.fonts?.load('30px Lalezar', s.name).then(paintSign).catch(() => {});
 }
 
 // ---------- motion ----------
@@ -103,10 +118,6 @@ const load = (f) => fetch(f, { cache: 'no-store' }).then((r) => { if (!r.ok) thr
 if ($('#layers')) { // card.html
   $('#row').innerHTML = ['restaurant', 'cafe', 'accessories', 'clothing', 'pharmacy', 'shop'].map((t, i) => `<li style="--n:${i}">${facade(t)}<span>${TYPES[t][0]}</span></li>`).join('');
   motion();
-} else if ($('#collabs')) { // collabs.html
-  load('collabs.json').then((L) => {
-    $('#collabs').innerHTML = L.map((x) => { const u = x.instagram && igUrl(x.instagram), p = x.post && safeUrl(same, x.post); return `<li>${facade(x.type)}<h2>${E(x.name)}</h2><small>${TYPES[kind(x.type)][0]}</small><div>${u ? `<a href="${E(u)}">حسابهم</a>` : ''}${p ? `<a href="${E(p)}">منشور التعاون</a>` : ''}</div></li>`; }).join('');
-  }).catch(() => { $('#collabs').innerHTML = '<li class="msg">صار خطأ بالتحميل، حدّث الصفحة.</li>'; });
 } else {
   const slug = new URLSearchParams(location.search).get('s');
   if (slug) $('#app').style.visibility = 'hidden';

@@ -120,16 +120,16 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-conte
 
 .hub{display:flex;flex-direction:column;padding-bottom:0}.hubin{padding-bottom:36px}
 
-.tabs{display:flex;gap:4px}.tabs a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:#a4a4af;font-size:15px;font-weight:500;text-decoration:none}.tabs a:last-child{margin-inline-end:-12px}
-.tabs a[aria-current]{color:#fff;text-decoration:underline;text-decoration-color:#f5404e;text-decoration-thickness:2px;text-underline-offset:9px}.tabs a:hover{color:#fff}
 .want{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:auto 20px max(14px,env(safe-area-inset-bottom));color:#8d8d98;font-size:14px;text-decoration:none}.want:hover{color:#fff}
 .hub .want{margin-top:auto}
 .art{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ac{stroke:#f5504e}
 .glow{fill:#ffb45c;stroke:none;opacity:.13}
 .puff{animation:puff 2.600s ease-in-out infinite}@keyframes puff{0%,100%{opacity:.25;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
 .pic{flex:none;width:54px;height:54px;border-radius:16px;background:#24242e;display:grid;place-items:center}.pic .art{width:36px;height:36px}
-.hub .scene{display:flex;justify-content:center;padding-top:92px}.hub .fac{width:236px}
+.hub .scene{display:flex;justify-content:center;padding-top:92px}.hub .fac{width:min(276px,100%);height:auto}
 .hub .fac path,.hub .fac rect:not(.glow),.hub .fac circle,.hub .fac ellipse{stroke-dasharray:420;animation:ink 1.500s var(--out) both}@keyframes ink{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+.board{fill:#140d14;stroke:#f5504e}
+.sign text{fill:#ffd79a;stroke:none;font-family:Lalezar,"Noto Sans Arabic",sans-serif}.sign{filter:drop-shadow(0 0 7px rgba(255,170,80,.55));animation:neon 1.400s .5s both}@keyframes neon{0%,18%,24%,55%{opacity:.2}20%,26%,60%,100%{opacity:1}}
 .hub .fac .puff{stroke-dasharray:none;animation:puff 2.600s ease-in-out infinite}
 .tap{padding-top:120px}.tap h1{font-size:clamp(38px,5.600vw,68px)}
 .end{background:#111116;text-align:center;padding-inline:max(20px,calc((100vw - 1240px)/2))}
@@ -137,11 +137,6 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-conte
 .row li{animation:lit 9s calc(var(--n)*1.500s) infinite both}.row .fac{width:100%;height:auto}.row span{display:block;margin-top:8px;font-weight:700}
 .row .glow{animation:warm 9s calc(var(--n)*1.500s) infinite both}
 @keyframes lit{0%,24%,100%{opacity:.42;transform:none}5%,15%{opacity:1;transform:translateY(-8px)}}@keyframes warm{0%,24%,100%{opacity:.06}5%,15%{opacity:.75}}
-.collabs{min-height:100svh;padding-top:110px;padding-bottom:20px;display:flex;flex-direction:column}.collabs h1{font-size:clamp(38px,6vw,60px)}.collabs>p{color:#b4b4bf}.collabs .want{margin-inline:0;margin-top:30px}
-.cgrid{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.cgrid li{background:#15151c;border-radius:24px;padding:22px 16px 12px;text-align:center;display:flex;flex-direction:column;align-items:center}.cgrid li.msg{grid-column:1/-1}
-.cgrid .fac{width:min(150px,100%);height:auto}.cgrid h2{font:400 25px/1.35 Lalezar,"Noto Sans Arabic",sans-serif;margin-top:14px}.cgrid small{color:#a4a4af;font-size:14px}
-.cgrid div{display:flex;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:8px}.cgrid a{display:flex;align-items:center;min-height:44px;padding:0 10px;font-size:15px;font-weight:700;text-decoration:none}.cgrid a+a{color:#fc9a50}.cgrid a:hover{text-decoration:underline}
-@media(max-width:900px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media(max-width:560px){.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}.cgrid li{padding:18px 8px 8px}.cgrid h2{font-size:21px}}
+@media(max-width:900px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}}
 @media(prefers-reduced-motion:reduce){.row .glow{opacity:.4}}
