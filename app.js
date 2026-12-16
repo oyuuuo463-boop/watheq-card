@@ -62,41 +62,79 @@ function paintSign() {
   if (size > single) put(best, 21); else put([w.join(' ')], 32);
 }
 
-// ---------- home ----------
-const item = (x, n, extra) => `<a class="it" style="--n:${n}" href="./?s=${encodeURIComponent(x.slug)}"><span class="pic">${glyph(x.type)}</span><span><b>${E(x.name)}</b><small>${E([TYPES[kind(x.type)][0], x.area].filter(Boolean).join('، '))}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
+// ---------- ways to pay: a number and a copy button ----------
+const PAY = [['zaincash', 'زين كاش'], ['qi', 'كي كارد'], ['fib', 'FIB'], ['asia_hawala', 'آسيا حوالة']];
+const payments = (s) => {
+  const P = PAY.filter(([k]) => String(s[k] || '').trim()); if (!P.length) return '';
+  return `<h2>طرق الدفع</h2><ul class="pay">${P.map(([k, l], n) => `<li style="--n:${n}"><span><small>${l}</small><b dir="ltr">${E(s[k])}</b></span><button type="button" data-copy="${E(String(s[k]).replace(/\s+/g, ''))}" aria-label="انسخ رقم ${l}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="c1"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M5 16H4V4h12v1"/></g><path class="c2" pathLength="1" d="M5 12.500l4.500 4.500L19 7.500"/></svg>انسخ</button></li>`).join('')}</ul>`;
+};
+let toastTimer;
+function toast(t) {
+  $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t;
+  document.body.append(d); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.remove(), 2200);
+}
+async function copy(b) {
+  const v = b.dataset.copy; let ok = false;
+  try { await navigator.clipboard.writeText(v); ok = true; } catch {
+    const t = document.createElement('textarea'); t.value = v; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch {} t.remove();
+  }
+  toast(ok ? 'تم النسخ' : 'ما انتسخ، الرقم: ' + v);
+  if (ok) { b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1800); }
+}
 
-function home(S, missing) {
+// ---------- home ----------
+const item = (x, n, extra) => `<a class="it${n < 0 ? ' still' : ''}" data-slug="${E(x.slug)}" style="--n:${n}" href="./?s=${encodeURIComponent(x.slug)}"><span class="pic">${glyph(x.type)}</span><span><b>${E(x.name)}</b><small>${E([TYPES[kind(x.type)][0], x.area].filter(Boolean).join('، '))}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
+
+// the search box shows what people can type, one example after another
+let typing;
+function examples(q) {
+  clearInterval(typing); if (calm) return;
+  const W = ['فلافل...', 'كافيه...', 'صيدلية...', 'ملابس...']; let w = 0, n = W[0].length, back = true, wait = 26;
+  typing = setInterval(() => {
+    if (document.hidden || q.value || wait-- > 0) return;
+    n += back ? -1 : 1; if (n === 0) { back = false; w = (w + 1) % W.length; } else if (n === W[w].length) { back = true; wait = 26; }
+    q.placeholder = 'مثلاً: ' + W[w].slice(0, n);
+  }, 90);
+}
+
+function home(S, missing, quiet) {
   const res = $('#res'), q = $('#q'), near = $('#near'), label = near.querySelector('span');
-  const show = (L, ex, none) => { res.innerHTML = L.map((x, i) => item(x, i, ex && ex[i])).join('') || `<p class="msg">${none || 'ما لگينا هالاسم، جرّب تكتبه غير شكل.'}</p>`; };
+  let before = new Set(quiet ? S.map((x) => x.slug) : []);
+  const show = (L, ex, none) => { const was = before; before = new Set(L.map((x) => x.slug)); let k = 0; res.innerHTML = L.map((x, i) => item(x, was.has(x.slug) ? -1 : k++, ex && ex[i])).join('') || `<p class="msg">${none || 'ما لگينا هالاسم، جرّب تكتبه غير شكل.'}</p>`; };
   const idle = () => {
+    before = new Set();
     res.innerHTML = missing ? '<p class="msg">ما لگينا هالمحل، دوّر عليه بالاسم.</p>' : '';
   };
   const find = () => { const v = norm(q.value); if (!v) return idle(); show(S.filter((x) => norm(x.name + ' ' + (x.area || '')).includes(v)).slice(0, 8)); };
   q.addEventListener('input', find);
-  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const a = q.value.trim() && res.querySelector('a'); if (a) location.href = a.href; } });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const a = q.value.trim() && res.querySelector('a'); if (a) a.click(); } });
   near.onclick = () => {
     const located = S.filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lng));
     if (!located.length) return show([], null, 'بعد ما انضافت مواقع المحلات، اكتب الاسم.');
     if (!navigator.geolocation) return show([], null, 'متصفحك ما يدعم تحديد الموقع، اكتب الاسم.');
-    label.textContent = 'جاري تحديد موقعك...';
+    label.textContent = 'جاري تحديد موقعك...'; near.classList.add('scan');
     navigator.geolocation.getCurrentPosition((p) => {
+      near.classList.remove('scan');
       const la = p.coords.latitude, lo = p.coords.longitude, r = Math.PI / 180;
       const d = (x) => 12742 * Math.asin(Math.sqrt(Math.sin((x.lat - la) * r / 2) ** 2 + Math.cos(la * r) * Math.cos(x.lat * r) * Math.sin((x.lng - lo) * r / 2) ** 2));
       const L = located.map((x) => [x, d(x)]).sort((a, b) => a[1] - b[1]).slice(0, 8);
       label.textContent = 'المحلات القريبة مني';
       show(L.map((a) => a[0]), L.map((a) => a[1] < 1 ? Math.round(a[1] * 1000) + ' م' : a[1].toFixed(1) + ' كم'));
-    }, () => { label.textContent = 'المحلات القريبة مني'; show([], null, 'ما گدرنا نحدد موقعك، اكتب الاسم.'); }, { timeout: 8000 });
+    }, () => { near.classList.remove('scan'); label.textContent = 'المحلات القريبة مني'; show([], null, 'ما گدرنا نحدد موقعك، اكتب الاسم.'); }, { timeout: 8000 });
   };
   if (q.value) find(); else idle();
+  examples(q);
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !location.hash) q.focus({ preventScroll: true });
 }
 
 // ---------- shop page ----------
 function hub(s) {
+  clearInterval(typing);
   document.title = s.name + ' | وَثّق'; document.body.classList.add('is-hub');
   const rows = LINKS.map(([k, label, c, ic, fn, icon]) => { const u = s[k] && safeUrl(fn, s[k]); return u && [label, c, ic, u, icon]; }).filter(Boolean);
   $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true">${facade(s.type, s.name)}</div>
-    <div class="hubin"><h1>${E(s.name)}</h1><p>${E([TYPES[kind(s.type)][0], s.area].filter(Boolean).join('، '))}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}
+    <div class="hubin"><h1>${E(s.name)}</h1><p>${E([TYPES[kind(s.type)][0], s.area].filter(Boolean).join('، '))}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}${payments(s)}
     <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div><a class="want" href="card.html">تريد نفسها؟</a></section>`;
   paintSign(); document.fonts?.load('30px Lalezar', s.name).then(paintSign).catch(() => {});
 }
@@ -119,10 +157,37 @@ if ($('#layers')) { // card.html
   $('#row').innerHTML = ['restaurant', 'cafe', 'accessories', 'clothing', 'pharmacy', 'shop'].map((t, i) => `<li style="--n:${i}">${facade(t)}<span>${TYPES[t][0]}</span></li>`).join('');
   motion();
 } else {
-  const slug = new URLSearchParams(location.search).get('s');
-  if (slug) $('#app').style.visibility = 'hidden';
-  load('shops.json').then((S) => { const s = slug && S.find((x) => x.slug === slug); if (s) hub(s); else home(S, !!slug); })
-    .catch(() => { $('#res').innerHTML = '<p class="msg">صار خطأ بتحميل المحلات، حدّث الصفحة.</p>'; })
-    .finally(() => { $('#app').style.visibility = ''; });
+  // moving between the search and a shop happens inside the page, so the drawing can grow out of the result that was tapped
+  const app = $('#app'), start = app.innerHTML, here = () => new URLSearchParams(location.search).get('s');
+  let S = null, typed = '', shown = here();
+  if (shown) app.style.visibility = 'hidden';
+  const draw = () => {
+    const slug = here(), s = slug && S.find((x) => x.slug === slug); shown = s ? slug : null;
+    if (s) return hub(s);
+    document.title = 'وَثّق | وين انت اليوم؟'; document.body.classList.remove('is-hub'); app.innerHTML = start; $('#q').value = typed; home(S, !!slug, true);
+  };
+  const row = (slug) => [...document.querySelectorAll('.it')].find((x) => x.dataset.slug === slug)?.querySelector('.pic');
+  const move = (slug, y = 0) => { // slug: the shop being opened or left
+    const opening = here() === slug, root = document.documentElement;
+    if (opening && $('#q')) typed = $('#q').value;
+    const swap = () => { draw(); root.classList.add('moved'); scrollTo({ top: y, behavior: 'instant' }); };
+    if (calm || !document.startViewTransition) return swap();
+    const name = (el) => { if (el) el.style.viewTransitionName = 'shop'; return el; };
+    const from = name(opening ? row(slug) : $('.hub .fac')); let to;
+    root.classList.add(opening ? 'zoom-in' : 'zoom-out');
+    const t = document.startViewTransition(() => { if (from) from.style.viewTransitionName = ''; swap(); to = name(opening ? $('.hub .fac') : row(slug)); });
+    t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (to) to.style.viewTransitionName = ''; root.classList.remove('zoom-in', 'zoom-out'); });
+  };
+  app.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-copy]'); if (c) return copy(c);
+    const a = e.target.closest('.it, .other'); if (!a || !S || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); const slug = a.dataset.slug || shown; if (!a.dataset.slug) typed = '';
+    history.pushState(null, '', a.getAttribute('href')); move(slug);
+  });
+  $('.brand').addEventListener('click', (e) => { if (S && shown && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); const slug = shown; typed = ''; history.pushState(null, '', './'); move(slug); } });
+  addEventListener('popstate', () => { const next = here(); if (S && next !== shown) move(next || shown); });
+  load('shops.json').then((d) => { S = d; if (shown) draw(); else home(S); })
+    .catch(() => { const r = $('#res'); if (r) r.innerHTML = '<p class="msg">صار خطأ بتحميل المحلات، حدّث الصفحة.</p>'; })
+    .finally(() => { app.style.visibility = ''; });
 }
 }

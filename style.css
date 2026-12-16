@@ -22,7 +22,7 @@ section{position:relative;padding:clamp(72px,10vw,140px) max(20px,calc((100vw - 
 /* hero */
 .hero{min-height:100svh;padding:0;display:flex;flex-direction:column;background:radial-gradient(90% 46% at 50% 0,#1c1220,transparent) #0b0b0d}
 .ask{position:relative;width:min(600px,100% - 40px);margin:0 auto;padding:clamp(96px,17svh,180px) 0 40px;text-align:center}
-.ask>*{animation:up .9s var(--out) both}.ask>:nth-child(2){animation-delay:.08s}.ask>:nth-child(3){animation-delay:.16s}.ask>:nth-child(4){animation-delay:.24s}
+.ask>*{animation:up .9s var(--out) both}.ask>h1{animation:none}.ask>:nth-child(2){animation-delay:.08s}.ask>:nth-child(3){animation-delay:.16s}.ask>:nth-child(4){animation-delay:.24s}
 @keyframes up{from{transform:translateY(26px)}}
 .ask p{color:#b9b9c4;margin:4px 0 20px}
 .field{position:relative;border-radius:22px;padding:2px;background:var(--ig)}
@@ -32,7 +32,7 @@ section{position:relative;padding:clamp(72px,10vw,140px) max(20px,calc((100vw - 
 .near{margin-top:12px;min-height:46px;padding:6px 18px;background:#0b0b11d9;border:0;border-radius:99px;display:inline-flex;gap:8px;align-items:center;color:#d6d6de;font-size:16px}
 .near:hover{background:#ffffff14}.near svg{width:20px;height:20px;fill:none;stroke:#fc8a34;stroke-width:2}
 #res{display:grid;gap:8px;text-align:start}#res:not(:empty){margin-top:8px}
-.it{display:flex;align-items:center;gap:14px;padding:11px 14px;background:#17171f;border-radius:18px;text-decoration:none;animation:up .5s var(--out) both;animation-delay:calc(var(--n)*50ms)}
+.it{position:relative;display:flex;align-items:center;gap:14px;padding:11px 14px;background:#17171f;border-radius:18px;text-decoration:none;animation:up .5s var(--out) both;animation-delay:calc(var(--n)*50ms)}
 .it:hover{background:#20202b}.it b{display:block;font-size:19px;line-height:1.5}.it small{color:#a4a4af;font-size:14px}.it>span:nth-child(2){flex:1}
 .it .go{font-size:14px;color:#fc9a50;white-space:nowrap}
 .disc{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ig);display:grid;place-items:center;font:400 24px/1 Lalezar,sans-serif}
@@ -140,3 +140,46 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-conte
 @media(max-width:900px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}}
 @media(prefers-reduced-motion:reduce){.row .glow{opacity:.4}}
+
+/* ways to pay */
+.hub h2{font-size:17px;font-weight:700;text-align:start;color:#d6d6de;margin:28px 0 2px}
+.pay{list-style:none;margin:0;padding:0}.pay li{display:flex;align-items:center;gap:12px;min-height:66px;margin-top:10px;padding:8px 18px 8px 12px;border-radius:20px;background:var(--card);text-align:start;animation:upin .7s var(--out) both;animation-delay:calc(.35s + var(--n)*70ms)}
+.pay span{flex:1}.pay small{display:block;color:#a4a4af;font-size:14px;line-height:1.5}.pay b{display:block;font-size:18px;line-height:1.5;text-align:right;overflow-wrap:anywhere}
+.pay button{display:flex;align-items:center;gap:7px;min-height:46px;padding:4px 16px;border:0;border-radius:14px;background:#262632;font-size:15px;font-weight:700;transition:transform .18s var(--out),background .2s}.pay button:hover{background:#30303d}.pay button:active{transform:scale(.94)}
+.pay svg{width:20px;height:20px;fill:none;stroke:#fc9a50;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pay .c1{transition:opacity .2s}.pay .c2{stroke:#7fe0a6;stroke-width:2.600;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .4s var(--out)}.pay .done .c1{opacity:0}.pay .done .c2{opacity:1;stroke-dashoffset:0}
+.toast{position:fixed;z-index:9;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 22px;border-radius:99px;background:#fff;color:#15151a;font-weight:700;font-size:15px;max-width:90vw;animation:toast 2.200s both}@keyframes toast{0%{opacity:0;transform:translate(-50%,24px)}12%,86%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
+
+/* motion: entrances */
+@keyframes upin{from{opacity:0;transform:translateY(26px)}}
+.ask .w{display:inline-block;animation:word .95s var(--out) both}.ask .w:nth-child(2){animation-delay:.1s}.ask .w:nth-child(3){animation-delay:.2s}@keyframes word{from{opacity:.15;transform:translateY(.7em) rotate(4deg)}}
+.ask>:nth-child(2){animation-delay:.3s}.ask>:nth-child(3){animation-delay:.38s}.ask>:nth-child(4){animation-delay:.46s}
+.moved .ask>*,.moved .ask .w{animation:none}
+.field:before{content:"";position:absolute;z-index:-1;inset:-8px;border-radius:30px;background:var(--ig);filter:blur(22px);opacity:.14;animation:glowp 5s 1.300s ease-in-out infinite}.ask{z-index:0}@keyframes glowp{50%{opacity:.42}}
+.field svg{transition:transform .5s var(--out)}.field:focus-within svg{transform:scale(1.120) rotate(-10deg)}
+.it{animation-name:upin}.it.still{animation:none}.it .pic .ac{transform-box:fill-box;transform-origin:center;animation:popi .7s calc(.18s + var(--n)*50ms) var(--out) backwards}.it.still .pic .ac{animation:none}@keyframes popi{from{opacity:0;transform:scale(.3)}}
+.near{position:relative}.near.scan svg{animation:hop .9s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-4px)}}.near.scan:before,.near.scan:after{content:"";position:absolute;inset-inline-start:13px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;border:2px solid #fc8a34;animation:radar 1.600s ease-out infinite}.near.scan:after{animation-delay:.8s}@keyframes radar{from{transform:scale(.4);opacity:1}to{transform:scale(2.400);opacity:0}}
+.hub .glow{animation:lampon 1.200s 1s both}@keyframes lampon{0%{opacity:0}30%{opacity:.4}45%{opacity:.1}100%{opacity:.42}}
+.hub h1,.hub h1+p{animation:upin .8s .15s var(--out) both}.lnk{animation-name:upin}
+/* arriving by zoom: the drawing is already there, only the sign lights up */
+.moved .hub .fac path:not(.puff),.moved .hub .fac rect:not(.glow),.moved .hub .fac circle,.moved .hub .fac ellipse{animation:none;stroke-dasharray:none}
+
+/* motion: touch and hover */
+.it,.lnk{transition:transform .22s var(--out),background .2s}.it:active,.lnk:active,.near:active{transform:scale(.97)}.near{transition:transform .22s var(--out),background .2s}
+.lnk .arr,.want{transition:transform .25s var(--out),color .2s}.want:active{transform:scale(.96)}
+@media(hover:hover){.lnk:hover .arr{transform:translateX(-5px)}.it:hover .pic .art{transform:scale(1.120)}.want:hover{transform:translateX(-4px)}}.pic .art{transition:transform .3s var(--out)}
+.btn{position:relative;overflow:hidden}.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 42%,#ffffff59 50%,transparent 58%);transform:translateX(-110%);animation:sheen 7s 2s infinite;pointer-events:none}@keyframes sheen{18%,100%{transform:translateX(110%)}}
+
+/* motion: the card page */
+.plate{animation:bob 7s ease-in-out infinite}@keyframes bob{50%{translate:0 -9px}}
+.js .steps li.rv svg{transform:scale(.7);transition:transform .9s .1s var(--out)}.js .steps li.rv.in svg{transform:none}
+.end{overflow:hidden}.end>*{position:relative}.end:before{content:"";position:absolute;left:50%;bottom:-240px;width:900px;height:460px;margin-left:-450px;background:radial-gradient(closest-side,#c4246d4d,#88308a24 60%,transparent);animation:drift 14s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(160px) scale(1.150)}}
+
+/* motion: between pages */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:var(--out)}
+::view-transition-old(root){animation-name:gone}::view-transition-new(root){animation-name:come}
+@keyframes gone{to{opacity:0;transform:translateY(-14px)}}@keyframes come{from{opacity:0;transform:translateY(22px)}}
+::view-transition-group(shop){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}
+.zoom-in::view-transition-old(root){animation:zio .4s ease-in both}.zoom-in::view-transition-new(root){animation:zin .6s var(--out) both}.zoom-out::view-transition-old(root){animation:zoo .35s ease-in both}.zoom-out::view-transition-new(root){animation:zon .6s var(--out) both}
+@keyframes zio{to{opacity:0;transform:scale(1.180)}}@keyframes zin{from{opacity:0;transform:scale(.9)}}@keyframes zoo{to{opacity:0;transform:scale(.9)}}@keyframes zon{from{opacity:0;transform:scale(1.120)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.js .steps li.rv svg{transform:none}.field:before{opacity:.2}.hub .glow{opacity:.42}.btn:after{display:none}}
