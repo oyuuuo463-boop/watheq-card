@@ -62,7 +62,7 @@ function skyline() {
 
 // ---------- home ----------
 function buildStreet(S) {
-  const street = $('#street'), real = S.slice(0, 24).map((x, i) => `<a class="store on" data-slug="${E(x.slug)}" href="?s=${encodeURIComponent(x.slug)}" aria-label="${E(x.name)}">${storefront('shop', x.name, i)}</a>`);
+  const street = $('#street'), real = S.slice(0, 24).map((x, i) => `<a class="store on" data-slug="${E(x.slug)}" href="./?s=${encodeURIComponent(x.slug)}" aria-label="${E(x.name)}">${storefront('shop', x.name, i)}</a>`);
   const you = `<a class="store on you" href="${IG}" aria-label="محلك هنا، راسلنا على الإنستغرام">${storefront('you', 'محلك هنا', 3)}</a>`;
   const shut = (i) => `<div class="store" aria-hidden="true">${storefront('shut', '', i)}</div>`;
   const items = [...real, you]; let i = 5, side = 0;
@@ -71,7 +71,7 @@ function buildStreet(S) {
   const first = street.querySelector('[data-slug]'); if (first) center(first, true);
 }
 function center(el, now) { const st = $('#street'), a = el.getBoundingClientRect(), b = st.getBoundingClientRect(); st.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: now || calm ? 'instant' : 'smooth' }); }
-const item = (x, n, extra) => `<a class="it" style="--n:${n}" href="?s=${encodeURIComponent(x.slug)}"><span class="disc" aria-hidden="true">${E(Array.from(norm(plain(x.name)))[0] || '')}</span><span><b>${E(x.name)}</b><small>${E(x.area)}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
+const item = (x, n, extra) => `<a class="it" style="--n:${n}" href="./?s=${encodeURIComponent(x.slug)}"><span class="disc" aria-hidden="true">${E(Array.from(norm(plain(x.name)))[0] || '')}</span><span><b>${E(x.name)}</b><small>${E(x.area)}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
 
 function home(S, missing) {
   const res = $('#res'), q = $('#q'), near = $('#near'), label = near.querySelector('span');
@@ -95,7 +95,6 @@ function home(S, missing) {
       show(L.map((a) => a[0]), L.map((a) => a[1] < 1 ? Math.round(a[1] * 1000) + ' م' : a[1].toFixed(1) + ' كم'));
     }, () => { label.textContent = 'المحلات القريبة مني'; show([], null, 'ما گدرنا نحدد موقعك، اكتب الاسم.'); }, { timeout: 8000 });
   };
-  buildStreet(S);
   if (q.value) find(); else idle();
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !location.hash) q.focus({ preventScroll: true });
 }
@@ -106,7 +105,7 @@ function hub(s) {
   const rows = LINKS.map(([k, label, c, ic, fn, icon]) => { const u = s[k] && safeUrl(fn, s[k]); return u && [label, c, ic, u, icon]; }).filter(Boolean);
   $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true"><div class="store on">${storefront('shop', s.name, 0)}</div></div>
     <div class="hubin"><h1>${E(s.name)}</h1><p>${E(s.area)}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}
-    <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div></section>`;
+    <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div><a class="want" href="card.html">تريد نفسها؟<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></section>`;
 }
 
 // ---------- motion ----------
@@ -125,10 +124,15 @@ function motion() {
 }
 
 try { localStorage.removeItem('wlast'); } catch {}
-const slug = new URLSearchParams(location.search).get('s');
-if (slug) $('#app').style.visibility = 'hidden'; else { $('#sky').innerHTML = skyline(); motion(); }
-fetch('shops.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((S) => {
-  const s = slug && S.find((x) => x.slug === slug);
-  if (s) hub(s); else { if (slug) { $('#sky').innerHTML = skyline(); motion(); } home(S, !!slug); }
-}).catch(() => { const r = $('#res'); if (r) r.innerHTML = '<p class="msg">صار خطأ بتحميل المحلات، حدّث الصفحة.</p>'; }).finally(() => { $('#app').style.visibility = ''; });
+const shops = () => fetch('shops.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); });
+if ($('#layers')) { // card.html: the ad and the explanation
+  $('#sky').innerHTML = skyline(); buildStreet([]); motion();
+  shops().then(buildStreet).catch(() => {});
+} else {
+  const slug = new URLSearchParams(location.search).get('s');
+  if (slug) $('#app').style.visibility = 'hidden';
+  shops().then((S) => { const s = slug && S.find((x) => x.slug === slug); if (s) hub(s); else home(S, !!slug); })
+    .catch(() => { $('#res').innerHTML = '<p class="msg">صار خطأ بتحميل المحلات، حدّث الصفحة.</p>'; })
+    .finally(() => { $('#app').style.visibility = ''; });
+}
 }
