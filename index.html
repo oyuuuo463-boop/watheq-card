@@ -1,20 +1,36 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وين انت اليوم؟</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0B0B0D;color:#fff;direction:rtl}
-a{color:inherit}.wrap{max-width:720px;margin:0 auto;padding:28px 18px}.logo{font-size:28px;font-weight:800}.muted{color:#9a9aa3}
-.c{max-width:480px;margin:0 auto;padding:28px 18px 40px}.btn{display:block;padding:16px 18px;border-radius:16px;text-decoration:none;font-weight:700;font-size:18px;margin:10px 0;color:#fff}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وَثّق</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0B0B0D;color:#fff;direction:rtl}
+.c{max-width:480px;margin:0 auto;padding:28px 18px 40px}.logo{font-size:28px;font-weight:800}.muted{color:#9a9aa3}
+.btn{display:block;padding:16px 18px;border-radius:16px;text-decoration:none;font-weight:700;font-size:18px;margin:10px 0;color:#fff}
 input.q{width:100%;font:inherit;font-size:20px;padding:16px;border-radius:16px;border:1px solid #2a2a30;background:#151518;color:#fff}
 .it{display:flex;justify-content:space-between;align-items:center;padding:16px;border-radius:14px;background:#151518;margin:8px 0;text-decoration:none;color:#fff;font-size:19px;font-weight:700}
 .it small{color:#9a9aa3;font-weight:400;font-size:13px}.near{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1px dashed #3a3a42;background:none;color:#cfcfd6;margin-top:10px;cursor:pointer}
-.foot{margin-top:30px;text-align:center;color:#6d6d75;font-size:13px}</style></head><body><div class="c"><div class="logo">وَثّق</div>
-<h1 style="font-size:30px;margin:18px 0 6px">وين انت اليوم؟</h1><p class="muted" style="margin:0 0 14px">اكتب اسم المطعم أو المحل</p>
-<input class="q" id="q" placeholder="مثلاً: فلافل..." autocomplete="off"><button class="near" id="near">📍 المحلات القريبة مني</button>
-<div id="last"></div><div id="res"></div><div class="foot">بطاقات وَثّق</div></div>
+.foot{margin-top:30px;text-align:center;color:#6d6d75;font-size:13px}a{color:inherit}</style></head>
+<body><div class="c" id="app"><div class="logo">وَثّق</div><p class="muted">جاري التحميل...</p></div>
 <script>
-const S=[{"slug":"watheq","name":"وَثّق (تجربة)","area":"النجف","lat":null,"lng":null}];
-const n=s=>(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').replace(/\sال/g,' ').trim();
-const E=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const item=(x,extra)=>'<a class="it" href="s/'+encodeURIComponent(x.slug)+'/"><span>'+E(x.name)+'<br><small>'+E(x.area||'')+'</small></span><small>'+(extra||'←')+'</small></a>';
-function show(list,extra){document.getElementById('res').innerHTML=list.map((x,i)=>item(x,extra&&extra[i])).join('')||'<p class="muted">ما لگينا هالاسم، جرّب تكتب غير شكل</p>';}
-document.getElementById('q').addEventListener('input',e=>{const q=n(e.target.value);if(!q){document.getElementById('res').innerHTML='';return;}show(S.filter(x=>n(x.name+' '+(x.area||'')).includes(q)).slice(0,12));});
-document.getElementById('near').onclick=()=>{if(!navigator.geolocation)return;document.getElementById('near').textContent='جاري تحديد موقعك...';navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;const d=x=>{const R=6371,dl=(x.lat-la)*Math.PI/180,dn=(x.lng-lo)*Math.PI/180;const a=Math.sin(dl/2)**2+Math.cos(la*Math.PI/180)*Math.cos(x.lat*Math.PI/180)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(a));};const L=S.filter(x=>x.lat!=null&&x.lng!=null).map(x=>[x,d(x)]).sort((a,b)=>a[1]-b[1]).slice(0,8);document.getElementById('near').textContent='📍 المحلات القريبة مني';show(L.map(a=>a[0]),L.map(a=>a[1]<1?Math.round(a[1]*1000)+' م':a[1].toFixed(1)+' كم'));},()=>{document.getElementById('near').textContent='ما گدرنا نحدد موقعك، اكتب الاسم';},{timeout:8000});};
-try{const l=JSON.parse(localStorage.getItem('wlast')||'null');const x=l&&S.find(s=>s.slug===l);if(x)document.getElementById('last').innerHTML='<p class="muted" style="margin:18px 0 0">آخر مكان زرته:</p>'+item(x);}catch(e){}
+const LINKS=[["instagram","انستغرام","#E1306C",v=>/^@?[A-Za-z0-9._]{1,30}$/.test(v)?"https://www.instagram.com/"+v.replace(/^@/,"")+"/":v],
+["tiktok","تيك توك","#2b2b31",v=>/^@?[A-Za-z0-9._]{1,30}$/.test(v)?"https://www.tiktok.com/@"+v.replace(/^@/,""):v],
+["snapchat","سناب شات","#E6C800",v=>/^@?[A-Za-z0-9._-]{1,30}$/.test(v)?"https://www.snapchat.com/add/"+v.replace(/^@/,""):v],
+["facebook","فيسبوك","#1877F2",v=>v],
+["whatsapp","واتساب","#25D366",v=>/^[+\d\s-]{6,20}$/.test(v)?"https://wa.me/"+v.replace(/\D/g,"").replace(/^0/,"964"):v],
+["menu","المنيو","#C1246B",v=>v],["google_review","قيّمنا على Google","#4285F4",v=>v],["maps","الموقع على الخريطة","#0F9D58",v=>v],["website","الموقع الإلكتروني","#555",v=>v]];
+const E=s=>(s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const U=(fn,v)=>{let t=String(fn(String(v).trim()));if(!/^https?:\/\//i.test(t))t="https://"+t;try{const u=new URL(t);return /^https?:$/.test(u.protocol)?u.toString():null}catch(e){return null}};
+const n=s=>(s||"").toLowerCase().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/^ال/,"").replace(/\sال/g," ").trim();
+const app=document.getElementById("app");
+const item=(x,extra)=>'<a class="it" href="?s='+encodeURIComponent(x.slug)+'"><span>'+E(x.name)+'<br><small>'+E(x.area)+'</small></span><small>'+(extra||"←")+'</small></a>';
+function picker(S){
+ app.innerHTML='<div class="logo">وَثّق</div><h1 style="font-size:30px;margin:18px 0 6px">وين انت اليوم؟</h1><p class="muted" style="margin:0 0 14px">اكتب اسم المطعم أو المحل</p><input class="q" id="q" placeholder="مثلاً: فلافل..." autocomplete="off"><button class="near" id="near">📍 المحلات القريبة مني</button><div id="last"></div><div id="res"></div><div class="foot">بطاقات وَثّق</div>';
+ const res=document.getElementById("res"),near=document.getElementById("near");
+ const show=(L,ex)=>{res.innerHTML=L.map((x,i)=>item(x,ex&&ex[i])).join("")||'<p class="muted">ما لگينا هالاسم، جرّب تكتب غير شكل</p>'};
+ document.getElementById("q").addEventListener("input",e=>{const q=n(e.target.value);if(!q){res.innerHTML="";return}show(S.filter(x=>n(x.name+" "+(x.area||"")).includes(q)).slice(0,12))});
+ near.onclick=()=>{if(!navigator.geolocation)return;near.textContent="جاري تحديد موقعك...";navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,r=Math.PI/180;const d=x=>{const a=Math.sin((x.lat-la)*r/2)**2+Math.cos(la*r)*Math.cos(x.lat*r)*Math.sin((x.lng-lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))};const L=S.filter(x=>x.lat!=null&&x.lng!=null).map(x=>[x,d(x)]).sort((a,b)=>a[1]-b[1]).slice(0,8);near.textContent="📍 المحلات القريبة مني";show(L.map(a=>a[0]),L.map(a=>a[1]<1?Math.round(a[1]*1000)+" م":a[1].toFixed(1)+" كم"))},()=>{near.textContent="ما گدرنا نحدد موقعك، اكتب الاسم"},{timeout:8000})};
+ try{const l=localStorage.getItem("wlast"),x=l&&S.find(s=>s.slug===l);if(x)document.getElementById("last").innerHTML='<p class="muted" style="margin:18px 0 0">آخر مكان زرته:</p>'+item(x)}catch(e){}
+}
+function hub(s){
+ document.title=s.name;try{localStorage.setItem("wlast",s.slug)}catch(e){}
+ const b=LINKS.filter(([k])=>s[k]).map(([k,l,c,fn])=>{const u=U(fn,s[k]);return u?'<a class="btn" style="background:'+c+'" href="'+E(u)+'">'+l+'</a>':""}).join("");
+ app.innerHTML='<a href="./" class="muted" style="text-decoration:none;font-size:14px">→ مكان ثاني</a><h1 style="font-size:32px;margin:16px 0 4px">'+E(s.name)+'</h1><p class="muted" style="margin:0 0 18px">'+E(s.area)+'</p>'+(b||'<p class="muted">بعد ما انضافت روابط</p>')+'<div class="foot">بطاقات وَثّق</div>';
+}
+fetch("shops.json",{cache:"no-store"}).then(r=>r.json()).then(S=>{const slug=new URLSearchParams(location.search).get("s");const s=slug&&S.find(x=>x.slug===slug);s?hub(s):picker(S)}).catch(()=>{app.innerHTML='<div class="logo">وَثّق</div><p>صار خطأ بالتحميل، حدّث الصفحة.</p>'});
 </script></body></html>
