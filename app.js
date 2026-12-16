@@ -60,12 +60,6 @@ function skyline() {
     <rect x="470" y="300" width="500" height="120" fill="#24183a"/>${min(540)}${min(880)}<rect x="650" y="246" width="140" height="60" fill="#3a2440"/><path d="M650 246h140v9H650z" fill="#d48a35"/><path d="M652 246c-26-50 14-96 68-128 54 32 94 78 68 128z" fill="url(#dome)"/><path d="M720 118V90" stroke="#ffd27c" stroke-width="4"/><path d="M684 226c-12-32 4-62 26-82" fill="none" stroke="#fff1c9" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
 }
 
-const PEOPLE = {
-  man: (c) => `<svg viewBox="0 0 46 110"><g class="leg"><rect x="18" y="66" width="8" height="42" rx="4" fill="#16121f"/></g><g class="leg b"><rect x="21" y="66" width="8" height="42" rx="4" fill="#221b30"/></g><g class="bob"><rect x="13" y="28" width="20" height="45" rx="9" fill="${c}"/><circle cx="24" cy="16" r="10" fill="#a8684a"/><path d="M13 16q0-13 12-13 10 0 10 8-12-3-15 6z" fill="#130d16"/><path d="M26 38l12 12" stroke="${c}" stroke-width="7" stroke-linecap="round"/><rect x="37" y="40" width="5" height="11" rx="1" fill="#fff"/></g></svg>`,
-  woman: () => `<svg viewBox="0 0 46 110"><g class="bob"><path d="M23 2c11 0 14 10 14 22 4 26 7 56 7 83H4c0-30 3-60 6-84C10 11 13 2 23 2z" fill="#0d0a13"/><path d="M18 14q0-7 8-7t8 8q0 9-8 9t-8-10z" fill="#b97a59"/><path d="M36 48l6 4" stroke="#0d0a13" stroke-width="7" stroke-linecap="round"/><path d="M12 107q4-40 8-60" stroke="#2c2438" stroke-width="2" fill="none"/></g></svg>`,
-  dish: () => `<svg viewBox="0 0 46 110"><g class="bob"><path d="M14 30q10-6 20 0l5 76H9z" fill="#e6dfe6"/><path d="M27 29q5 0 7 1l5 76H28z" fill="#b7adbd"/><circle cx="24" cy="16" r="10" fill="#9a5f42"/><path d="M12 30q-2-27 13-27 12 0 10 9-9-4-15 2-1 10-3 17z" fill="#f7f3f5"/><path d="M13 10q10-6 21 0" stroke="#17121d" stroke-width="3" fill="none"/></g></svg>`,
-};
-
 // ---------- home ----------
 function buildStreet(S) {
   const street = $('#street'), real = S.slice(0, 24).map((x, i) => `<a class="store on" data-slug="${E(x.slug)}" href="?s=${encodeURIComponent(x.slug)}" aria-label="${E(x.name)}">${storefront('shop', x.name, i)}</a>`);
@@ -77,21 +71,13 @@ function buildStreet(S) {
   const first = street.querySelector('[data-slug]'); if (first) center(first, true);
 }
 function center(el, now) { const st = $('#street'), a = el.getBoundingClientRect(), b = st.getBoundingClientRect(); st.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: now || calm ? 'instant' : 'smooth' }); }
-function light(list) {
-  const st = $('#street'); st.classList.toggle('find', !!list);
-  st.querySelectorAll('.hit').forEach((x) => x.classList.remove('hit'));
-  if (!list) return;
-  list.forEach((x) => { const el = st.querySelector(`[data-slug="${CSS.escape(x.slug)}"]`); if (el) el.classList.add('hit'); });
-  const h = st.querySelector('.hit'); if (h) center(h);
-}
 const item = (x, n, extra) => `<a class="it" style="--n:${n}" href="?s=${encodeURIComponent(x.slug)}"><span class="disc" aria-hidden="true">${E(Array.from(norm(plain(x.name)))[0] || '')}</span><span><b>${E(x.name)}</b><small>${E(x.area)}</small></span><span class="go">${E(extra || 'افتح')}</span></a>`;
 
 function home(S, missing) {
   const res = $('#res'), q = $('#q'), near = $('#near'), label = near.querySelector('span');
-  const show = (L, ex, none) => { res.innerHTML = L.map((x, i) => item(x, i, ex && ex[i])).join('') || `<p class="msg">${none || 'ما لگينا هالاسم، جرّب تكتبه غير شكل.'}</p>`; light(L.length ? L : null); };
+  const show = (L, ex, none) => { res.innerHTML = L.map((x, i) => item(x, i, ex && ex[i])).join('') || `<p class="msg">${none || 'ما لگينا هالاسم، جرّب تكتبه غير شكل.'}</p>`; };
   const idle = () => {
-    res.innerHTML = missing ? '<p class="msg">ما لگينا هالمحل، دوّر عليه بالاسم.</p>' : ''; light(null);
-    try { const l = localStorage.getItem('wlast'), x = l && S.find((s) => s.slug === l); if (x) res.innerHTML += item(x, 0, 'آخر مكان زرته'); } catch {}
+    res.innerHTML = missing ? '<p class="msg">ما لگينا هالمحل، دوّر عليه بالاسم.</p>' : '';
   };
   const find = () => { const v = norm(q.value); if (!v) return idle(); show(S.filter((x) => norm(x.name + ' ' + (x.area || '')).includes(v)).slice(0, 8)); };
   q.addEventListener('input', find);
@@ -111,14 +97,14 @@ function home(S, missing) {
   };
   buildStreet(S);
   if (q.value) find(); else idle();
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !location.hash) q.focus({ preventScroll: true });
 }
 
 // ---------- shop page ----------
 function hub(s) {
   document.title = s.name + ' | وَثّق'; document.body.classList.add('is-hub');
-  try { localStorage.setItem('wlast', s.slug); } catch {}
   const rows = LINKS.map(([k, label, c, ic, fn, icon]) => { const u = s[k] && safeUrl(fn, s[k]); return u && [label, c, ic, u, icon]; }).filter(Boolean);
-  $('#app').innerHTML = `<section class="hub"><div class="stars" aria-hidden="true"></div><div class="scene" aria-hidden="true"><div class="store on">${storefront('shop', s.name, 0)}</div></div>
+  $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true"><div class="store on">${storefront('shop', s.name, 0)}</div></div>
     <div class="hubin"><h1>${E(s.name)}</h1><p>${E(s.area)}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}
     <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div></section>`;
 }
@@ -133,12 +119,12 @@ function motion() {
   const ly = $('#layers'); let tick = false;
   const open = () => { tick = false; const r = ly.getBoundingClientRect(), p = (innerHeight * .92 - r.top) / (innerHeight * .55); ly.style.setProperty('--g', calm ? 1 : Math.min(1, Math.max(0, p)).toFixed(3)); };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(open); } }, { passive: true }); addEventListener('resize', open); open();
-  $('#road').innerHTML = [['man', '#7c2d52', 26, 0], ['woman', '', 38, -14, 1], ['dish', '', 44, -30], ['man', '#37508a', 31, -19, 1]].map(([k, c, t, d, back]) => `<div class="walker${back ? ' back' : ''}" style="animation-duration:${t}s;animation-delay:${d - 4}s">${PEOPLE[k](c)}</div>`).join('');
   // pause looping scenes that are off screen
   const po = new IntersectionObserver((es) => es.forEach((e) => e.target.getAnimations({ subtree: true }).forEach((a) => { if (a.effect.getTiming().iterations === Infinity) e.isIntersecting ? a.play() : a.pause(); })));
-  document.querySelectorAll('.hero,.tap,.steps,.inside').forEach((x) => po.observe(x));
+  document.querySelectorAll('.tap,.steps,.inside,.block').forEach((x) => po.observe(x));
 }
 
+try { localStorage.removeItem('wlast'); } catch {}
 const slug = new URLSearchParams(location.search).get('s');
 if (slug) $('#app').style.visibility = 'hidden'; else { $('#sky').innerHTML = skyline(); motion(); }
 fetch('shops.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((S) => {
