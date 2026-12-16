@@ -7,3 +7,10 @@
 - whatsapp: الرقم (07xx...)
 - menu / google_review / maps / website / facebook: رابط كامل
 - lat / lng: إحداثيات من خرائط Google (حتى يطلع بـ«القريبة مني»)، أو null
+
+- type: نوع المحل حتى تطلع رسمته. اكتب وحدة من هاي:
+  restaurant (مطعم)، cafe (كافيه)، accessories (اكسسوارات)، clothing (ملابس)، pharmacy (صيدلية)، shop (محل عام)، sweets (حلويات)، flowers (ورد)، beauty (تجميل وعطور)، games (ألعاب)، cars (سيارات). إذا ما كتبته تطلع رسمة محل عام.
+
+## إضافة تعاون
+
+افتح `collabs.json` وانسخ بلوك: name (الاسم)، type (النوع)، instagram (اليوزر)، post (رابط منشور التعاون، اختياري).
