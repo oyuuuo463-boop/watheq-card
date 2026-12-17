@@ -38,13 +38,28 @@ const TYPES = {
 };
 const kind = (t) => TYPES[t] ? t : 'shop';
 const glyph = (t) => { const [w, h] = TYPES[kind(t)][1]; return `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${w}<g class="ac">${h}</g></svg>`; };
-function facade(t, name) {
+// the roll-up shutter over the window and the door
+let slats = ''; for (let y = 98; y < 170; y += 9) slats += `M73 ${y}h140`;
+const shutter = `<svg x="73" y="91" width="140" height="85" viewBox="73 91 140 85"><g class="shut"><rect x="73" y="80" width="140" height="95" fill="#1d1d26" stroke="none"/><path d="${slats}" stroke="#50505e" stroke-width="1.500"/><path class="ac" d="M73 174h140"/></g></svg>`;
+let scallops = ''; for (let i = 0; i < 6; i++) scallops += `M${62 + i * 27} 78a13.500 12 0 0 0 27 0`;
+const goods = (g) => `<g transform="translate(97 105)"><g class="s-item">${g[0]}<g class="ac">${g[1]}</g></g></g>`;
+const prop = (p) => `<g class="s-prop">${p[0]}<g class="ac">${p[1]}</g></g>`;
+const FRONT = '<rect class="glow" x="80" y="102" width="82" height="54" rx="3"/><rect class="glow" x="176" y="102" width="32" height="74"/><rect x="80" y="102" width="82" height="54" rx="3"/><path d="M76 164h90M176 176v-74h32v74M183 138v8"/>';
+function facade(t) {
   const [, g, p] = TYPES[kind(t)];
-  let sc = ''; for (let i = 0; i < 6; i++) sc += `M${62 + i * 27} 78a13.500 12 0 0 0 27 0`;
-  return `<svg class="art fac" viewBox="${name ? '0 -28 240 218' : '0 0 240 190'}" aria-hidden="true"><rect class="glow" x="80" y="102" width="82" height="54" rx="3"/><rect class="glow" x="176" y="102" width="32" height="74"/>
-    <path d="M2 176h236M72 92v84M214 92v84${name ? 'M92 38v10M194 38v10' : 'M90 22h106a6 6 0 0 1 6 6v20H84V28a6 6 0 0 1 6-6z'}"/><path d="M76 48h134l14 30H62z"/><path class="ac" d="${sc}"/>${name ? `<rect class="board" x="50" y="-24" width="186" height="62" rx="8" pathLength="420"/><g class="sign" data-name="${E(plain(name))}"></g>` : '<path class="ac" d="M112 35h62"/>'}
-    <rect x="80" y="102" width="82" height="54" rx="3"/><path d="M76 164h90M176 176v-74h32v74M183 138v8"/>
-    <g transform="translate(97 105)">${g[0]}<g class="ac">${g[1]}</g></g>${p[0]}<g class="ac">${p[1]}</g></svg>`;
+  return `<svg class="art fac" viewBox="0 0 240 190" aria-hidden="true">${FRONT}${goods(g)}${shutter}<path d="M2 176h236M72 92v84M214 92v84M90 22h106a6 6 0 0 1 6 6v20H84V28a6 6 0 0 1 6-6z"/><path d="M76 48h134l14 30H62z"/><path class="ac" d="${scallops}"/><path class="ac" d="M112 35h62"/>${prop(p)}</svg>`;
+}
+// the shop page's storefront, in parts, so it can be built in front of the customer
+function grand(t, name) {
+  const [, g, p] = TYPES[kind(t)], R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  return `${R(9, (i) => `<i class="streak" style="--a:${i * 40 + (i % 4) * 6}deg;--s:${(i % 5) * 45}ms"></i>`)}<i class="beam b1"></i><i class="beam b2"></i><div class="bld"><i class="aura"></i>
+    <svg class="art fac" viewBox="0 -40 240 240" aria-hidden="true"><defs><linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb45c" stop-opacity=".5"/><stop offset="1" stop-color="#ffb45c" stop-opacity="0"/></linearGradient></defs>
+      <g class="s-spill"><path d="M80 177h82l16 24H58zM176 177h32l18 24h-44z" fill="url(#spill)" stroke="none"/></g><path class="s-ground" d="M2 176h236"/>
+      <g class="s-wall"><path d="M72 92v84h142V92z" fill="#101016" stroke="none"/><path d="M72 92v84M214 92v84"/>${FRONT}</g>${goods(g)}<g class="s-wall">${shutter}</g>
+      <g class="s-awn"><path d="M76 48h134l14 30H62z" fill="#0b0b0d"/><path class="ac" d="${scallops}" fill="#0b0b0d"/></g>
+      <g class="s-sign"><path d="M92 28v20M194 28v20"/><rect class="board" x="50" y="-34" width="186" height="62" rx="8"/><svg x="50" y="-34" width="186" height="62" viewBox="0 0 186 62"><path class="s-shine" d="M0 0h26l-22 62h-26z" fill="#fff" stroke="none"/></svg><g transform="translate(0 -10)"><g class="sign" data-name="${E(plain(name))}"></g></g></g>${prop(p)}</svg>
+    <i class="ring"></i>${R(12, (i) => `<i class="spk" style="--a:${i * 30 + (i % 3) * 7}deg;--l:${(90 + (i * 37) % 70)}px;--c:${['#ffd79a', '#fc8a34', '#f5404e', '#c4246d'][i % 4]}"></i>`)}${R(5, (i) => `<i class="emb" style="left:${14 + i * 17}%;--t:${5 + (i * 3) % 4}s;--w:${(i * 1.700) % 5}s;--x:${(i % 2 ? 1 : -1) * (8 + i * 3)}px"></i>`)}
+    <span class="spot">${glyph(t)}</span></div>`;
 }
 // writes the shop's name on its sign: one line, or two when that reads bigger, always inside the board
 function paintSign() {
@@ -133,9 +148,15 @@ function hub(s) {
   clearInterval(typing);
   document.title = s.name + ' | وَثّق'; document.body.classList.add('is-hub');
   const rows = LINKS.map(([k, label, c, ic, fn, icon]) => { const u = s[k] && safeUrl(fn, s[k]); return u && [label, c, ic, u, icon]; }).filter(Boolean);
-  $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true">${facade(s.type, s.name)}</div>
+  $('#app').innerHTML = `<section class="hub"><div class="scene" aria-hidden="true">${grand(s.type, s.name)}</div>
     <div class="hubin"><h1>${E(s.name)}</h1><p>${E([TYPES[kind(s.type)][0], s.area].filter(Boolean).join('، '))}</p>${rows.map(([l, c, ic, u, icon], n) => `<a class="lnk" style="--n:${n};--c:${c};--s:${ic}" href="${E(u)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${l}</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>`).join('') || '<p>بعد ما انضافت روابط لهالمحل.</p>'}${payments(s)}
     <a class="other" href="./">مو هذا المحل؟ دوّر على غيره</a></div><a class="want" href="card.html">تريد نفسها؟</a></section>`;
+  const sg = $('.sign'), letters = [...sg.dataset.name].filter((c) => !/[\u064b-\u0652]/.test(c)); // the neon is written letter by letter, from the side the name is read from
+  sg.style.setProperty('--k', Math.max(3, letters.length)); sg.classList.toggle('ltr', !/[\u0600-\u06ff]/.test(sg.dataset.name));
+  const sc = $('.hub .scene'); sc.classList.add('play'); sc.onclick = () => { // a tap jumps to the end of the opening, the next tap plays it again
+    const run = sc.getAnimations({ subtree: true }).filter((x) => x.animationName !== 'away' && x.effect.getTiming().iterations !== Infinity && x.playState === 'running');
+    if (run.length) return run.forEach((x) => x.finish());
+    sc.classList.remove('play', 'landed'); void sc.offsetWidth; sc.classList.add('play'); };
   paintSign(); document.fonts?.load('30px Lalezar', s.name).then(paintSign).catch(() => {});
 }
 
@@ -167,16 +188,18 @@ if ($('#layers')) { // card.html
     document.title = 'وَثّق | وين انت اليوم؟'; document.body.classList.remove('is-hub'); app.innerHTML = start; $('#q').value = typed; home(S, !!slug, true);
   };
   const row = (slug) => [...document.querySelectorAll('.it')].find((x) => x.dataset.slug === slug)?.querySelector('.pic');
-  const move = (slug, y = 0) => { // slug: the shop being opened or left
-    const opening = here() === slug, root = document.documentElement;
+  let turn = 0;
+  const move = async (slug, y = 0) => { // slug: the shop being opened or left
+    const opening = here() === slug, root = document.documentElement, id = ++turn;
     if (opening && $('#q')) typed = $('#q').value;
     const swap = () => { draw(); root.classList.add('moved'); scrollTo({ top: y, behavior: 'instant' }); };
     if (calm || !document.startViewTransition) return swap();
     const name = (el) => { if (el) el.style.viewTransitionName = 'shop'; return el; };
-    const from = name(opening ? row(slug) : $('.hub .fac')); let to;
+    const from = name(opening ? row(slug) : $('.hub .bld')); let to;
     root.classList.add(opening ? 'zoom-in' : 'zoom-out');
-    const t = document.startViewTransition(() => { if (from) from.style.viewTransitionName = ''; swap(); to = name(opening ? $('.hub .fac') : row(slug)); });
-    t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (to) to.style.viewTransitionName = ''; root.classList.remove('zoom-in', 'zoom-out'); });
+    if (!opening) { $('.hub .scene')?.classList.add('lights-out'); await new Promise((r) => setTimeout(r, 190)); if (id !== turn) return; }
+    const t = document.startViewTransition(() => { if (from) from.style.viewTransitionName = ''; swap(); if (opening) $('.hub .scene').classList.add('landed'); to = name(opening ? $('.hub .spot') : row(slug)); });
+    t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (to) to.style.viewTransitionName = ''; if (id === turn) root.classList.remove('zoom-in', 'zoom-out'); });
   };
   app.addEventListener('click', (e) => {
     const c = e.target.closest('[data-copy]'); if (c) return copy(c);
